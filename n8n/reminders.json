@@ -1,0 +1,56 @@
+{
+  "id": "clinicReminders1",
+  "name": "Clinic WhatsApp reminders",
+  "active": false,
+  "nodes": [
+    {
+      "id": "5b0e3c52-8a51-4d0b-9c1a-2f7f5a1d0001",
+      "name": "Every 30 seconds",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "parameters": {
+        "rule": { "interval": [{ "field": "seconds", "secondsInterval": 30 }] }
+      }
+    },
+    {
+      "id": "5b0e3c52-8a51-4d0b-9c1a-2f7f5a1d0002",
+      "name": "Send due reminders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8010/api/v1/reminders/run",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": { "timeout": 20000 }
+      },
+      "credentials": {
+        "httpHeaderAuth": { "id": "clinicSecret0001", "name": "Clinic backend" }
+      }
+    },
+    {
+      "id": "5b0e3c52-8a51-4d0b-9c1a-2f7f5a1d0003",
+      "name": "How it works",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-60, -260],
+      "parameters": {
+        "width": 560,
+        "height": 210,
+        "content": "## Appointment reminders\nn8n is the clock. Our backend decides which reminders are due (24 hours and 2 hours before the visit, or 1 and 2 minutes after booking in demo mode) and sends them on WhatsApp.\n\nThe answer holds only numbers: **queued**, **skipped** and **waiting**. No names and no phone numbers come to n8n."
+      }
+    }
+  ],
+  "connections": {
+    "Every 30 seconds": {
+      "main": [[{ "node": "Send due reminders", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Dubai",
+    "executionTimeout": 60
+  }
+}

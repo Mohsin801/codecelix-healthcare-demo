@@ -1,0 +1,98 @@
+# Local demo only. All ports are bound to 127.0.0.1, so nothing is reachable from the network.
+# Postgres uses 5433 and Redis 6380 so they can run beside other projects on the default ports.
+name: codecelix-healthcare
+
+services:
+  postgres:
+    image: postgres:16.16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 256m
+
+  redis:
+    image: redis:8.12.2-alpine
+    # Only short-lived locks and caches live here, so nothing is saved to disk.
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 128m
+
+  qdrant:
+    image: qdrant/qdrant:v1.21.0
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      # The image has no curl or wget, so open the port with bash.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 512m
+
+  # The clock for the WhatsApp reminders. start.sh loads the workflow and its secret.
+  n8n:
+    image: n8nio/n8n:3.8.2
+    entrypoint: ["tini", "--", "/bin/sh", "/setup/start.sh"]
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Set N8N_ENCRYPTION_KEY in .env}
+      REMINDER_SECRET: ${REMINDER_SECRET:?Set REMINDER_SECRET in .env}
+      OWNER_PASSWORD: ${N8N_OWNER_PASSWORD:?Set N8N_OWNER_PASSWORD in .env}
+      N8N_INSTANCE_OWNER_MANAGED_BY_ENV: "true"
+      N8N_INSTANCE_OWNER_EMAIL: clinic@example.com
+      N8N_INSTANCE_OWNER_FIRST_NAME: Clinic
+      N8N_INSTANCE_OWNER_LAST_NAME: Demo
+      GENERIC_TIMEZONE: Asia/Dubai
+      # Nothing is sent to n8n, and nothing extra is loaded
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_PUBLIC_API_DISABLED: "true"
+      N8N_SECURE_COOKIE: "false"  # only http on this laptop, never public
+      N8N_DISABLED_MODULES: >-
+        agents,skills,instance-ai,knowledge,agent-evals,mcp,mcp-servers,mcp-discovery,mcp-guard,mcp-registry,insights,community-packages,breaking-changes,external-secrets,source-control,sso-oidc,sso-saml,ldap,scim,log-streaming,otel,quick-connect,workflow-builder,promotions,hardening-rules
+      # Code nodes would need a helper process of about 100 MB. We have none, so it is never started.
+      N8N_RUNNERS_MODE: external
+      # Without this, Node takes half of mem_limit, which is too little to start.
+      NODE_OPTIONS: --max-old-space-size=400
+      # A run every 30 seconds: keep only the last ones
+      EXECUTIONS_DATA_MAX_AGE: "24"
+      EXECUTIONS_DATA_PRUNE_MAX_COUNT: "200"
+    ports:
+      - "127.0.0.1:5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n:/setup:ro
+    healthcheck:
+      # /healthz answers before the database is ready.
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:5678/healthz/readiness || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    mem_limit: 640m
+    memswap_limit: 640m  # no swap, so n8n can never slow down the containers of other projects
+
+volumes:
+  postgres_data:
+  qdrant_data:
+  n8n_data:

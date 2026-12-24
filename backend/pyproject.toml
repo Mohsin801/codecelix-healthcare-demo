@@ -1,0 +1,41 @@
+[project]
+name = "codecelix-healthcare-backend"
+version = "0.1.0"
+description = "AI receptionist for GCC clinics (internship demo)"
+requires-python = "==3.11.*"
+dependencies = [
+    "alembic",
+    "asyncpg",
+    "fastapi",
+    "fastembed>=0.10.0",
+    "httpx",
+    "langgraph>=1.3.6",
+    "pydantic-settings",
+    "qdrant-client>=1.21.0",
+    "redis",
+    "sqlalchemy[asyncio]>=2",
+    "tzdata", # Windows has no timezone database of its own
+    "uvicorn",
+]
+
+[dependency-groups]
+dev = ["pytest", "pytest-asyncio", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+addopts = "-m 'not model'"
+markers = ["model: loads the real embedding model (525 MB of RAM), run with: pytest -m model"]
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]

@@ -1,0 +1,26 @@
+{
+  "branches": [
+    {"code": "dubai", "name_en": "CodeCelix Demo Clinic, Dubai", "name_ar": "عيادة كودسيليكس التجريبية، دبي", "country_code": "AE", "timezone": "Asia/Dubai", "maps_url": "https://www.google.com/maps/search/?api=1&query=Dubai", "latitude": 25.2048, "longitude": 55.2708},
+    {"code": "riyadh", "name_en": "CodeCelix Demo Clinic, Riyadh", "name_ar": "عيادة كودسيليكس التجريبية، الرياض", "country_code": "SA", "timezone": "Asia/Riyadh", "maps_url": "https://www.google.com/maps/search/?api=1&query=Riyadh", "latitude": 24.7136, "longitude": 46.6753},
+    {"code": "doha", "name_en": "CodeCelix Demo Clinic, Doha", "name_ar": "عيادة كودسيليكس التجريبية، الدوحة", "country_code": "QA", "timezone": "Asia/Qatar", "maps_url": "https://www.google.com/maps/search/?api=1&query=Doha", "latitude": 25.2854, "longitude": 51.531}
+  ],
+  "specialties": [
+    {"code": "general", "name_en": "General Medicine", "name_ar": "الطب العام"},
+    {"code": "dental", "name_en": "Dentistry", "name_ar": "طب الأسنان"},
+    {"code": "dermatology", "name_en": "Dermatology", "name_ar": "الأمراض الجلدية"},
+    {"code": "cosmetic", "name_en": "Cosmetic Medicine", "name_ar": "الطب التجميلي"},
+    {"code": "pediatrics", "name_en": "Pediatrics", "name_ar": "طب الأطفال"}
+  ],
+  "doctors": [
+    {"code": "dxb-general", "name_en": "Dr. Demo Ahmed", "name_ar": "د. أحمد التجريبي", "branch": "dubai", "specialty": "general"},
+    {"code": "dxb-dental", "name_en": "Dr. Demo Sara", "name_ar": "د. سارة التجريبية", "branch": "dubai", "specialty": "dental"},
+    {"code": "dxb-dermatology", "name_en": "Dr. Demo Khalid", "name_ar": "د. خالد التجريبي", "branch": "dubai", "specialty": "dermatology"},
+    {"code": "dxb-cosmetic", "name_en": "Dr. Demo Layla", "name_ar": "د. ليلى التجريبية", "branch": "dubai", "specialty": "cosmetic"},
+    {"code": "ruh-general", "name_en": "Dr. Demo Omar", "name_ar": "د. عمر التجريبي", "branch": "riyadh", "specialty": "general"},
+    {"code": "ruh-dental", "name_en": "Dr. Demo Noura", "name_ar": "د. نورة التجريبية", "branch": "riyadh", "specialty": "dental"},
+    {"code": "ruh-pediatrics", "name_en": "Dr. Demo Faisal", "name_ar": "د. فيصل التجريبي", "branch": "riyadh", "specialty": "pediatrics"},
+    {"code": "doh-general", "name_en": "Dr. Demo Mariam", "name_ar": "د. مريم التجريبية", "branch": "doha", "specialty": "general"},
+    {"code": "doh-dermatology", "name_en": "Dr. Demo Yousef", "name_ar": "د. يوسف التجريبي", "branch": "doha", "specialty": "dermatology"},
+    {"code": "doh-pediatrics", "name_en": "Dr. Demo Huda", "name_ar": "د. هدى التجريبية", "branch": "doha", "specialty": "pediatrics"}
+  ]
+}

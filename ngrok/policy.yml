@@ -1,0 +1,19 @@
+# Only two paths are public: the WhatsApp webhook, and the one where Vapi asks for answers. ngrok
+# refuses everything else before it reaches this laptop. Port 8011 is the second lock: it has no
+# other pages at all (see backend/app/api/whatsapp.py and vapi.py).
+on_http_request:
+  - name: only the two exact paths
+    expressions:
+      - "req.url.raw_path != '/webhooks/whatsapp'"
+      - "req.url.raw_path != '/webhooks/vapi/chat/completions'"
+    actions:
+      - type: deny
+        config:
+          status_code: 403
+  - name: only the methods that Meta and Vapi use
+    expressions:
+      - "!(req.method == 'POST' || (req.method == 'GET' && req.url.raw_path == '/webhooks/whatsapp'))"
+    actions:
+      - type: deny
+        config:
+          status_code: 403
